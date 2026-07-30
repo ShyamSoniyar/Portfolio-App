@@ -2,6 +2,7 @@
    PORTFOLIO CONTENT — edit everything here.
    Anything still marked TODO needs your real value.
    ============================================================ */
+//Author : Shyam Soniyar
 
 export const site = {
   // TODO: your deployed domain — used by sitemap, robots and OG tags.
