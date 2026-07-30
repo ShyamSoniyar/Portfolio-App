@@ -1,26 +1,792 @@
 @import "tailwindcss";
 
+/* ============================================================
+   DESIGN TOKENS — Liquid Glass + Spatial UI
+   Every surface/hairline/tint is a token so BOTH themes stay legible.
+   Never hardcode white-alpha in components — use the tokens below.
+   ============================================================ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #0b0605;
+  --bg-2: #150a08;
+  --fg: #f6ece8;
+  --muted: #bda29a;
+  --faint: #7a5a52;
+
+  /* UI accents — restrained ember: warm coral, amber, rose, soft gold.
+     Muted a step below neon so large fills read as "warm", not "alarm". */
+  --accent: #f0603f;
+  --accent-2: #e8913f;
+  --accent-3: #e24a67;
+  --accent-4: #e0b24a;
+
+  /* Ambient light tints — kept low-saturation so the backdrop stays a glow,
+     not a fire alarm. */
+  --orb-1: #c93a2a;
+  --orb-2: #b85a1f;
+  --orb-3: #a01f3a;
+  --orb-opacity: 0.42;
+  --orb-blur: 90px;
+
+  /* Flame effect — sparks stay bright, they're tiny */
+  --ember-1: #ff9a4c;
+  --ember-2: #f0603f;
+  --ember-3: #f2c265;
+  --flame-glow: rgba(210, 80, 40, 0.4);
+
+  /* Glass */
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-hi: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 20px 60px -20px rgba(0, 0, 0, 0.7);
+  --glass-sheen: rgba(255, 255, 255, 0.18);
+  --glass-inset: rgba(255, 255, 255, 0.25);
+  --glass-ring: rgba(255, 255, 255, 0.04);
+
+  /* Lines, tracks, hovers */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+  --track: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.1);
+  --pill: rgba(255, 255, 255, 0.12);
+  --pill-shadow: 0 4px 16px -4px rgba(255, 90, 30, 0.7);
+
+  /* Chips */
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --chip-border: rgba(255, 255, 255, 0.1);
+
+  /* Headline gradient */
+  --grad-1: #ffffff;
+  --grad-2: var(--accent);
+  --grad-3: var(--accent-2);
+
+  /* Backdrop */
+  --bg-glow: #1e0a07;
+  --vignette: rgba(0, 0, 0, 0.62);
+  --grid-line: rgba(255, 130, 90, 0.035);
+
+  /* Solid CTA */
+  --cta-bg: #ffffff;
+  --cta-fg: #05060a;
+
+  /* Generated cover art ink */
+  --cover-ink: #ffffff;
+  --cover-edge: rgba(255, 255, 255, 0.22);
+
+  --radius: 26px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ============================================================
+   LIGHT THEME
+   Not an inversion — a different physical model. On a light backdrop
+   glass is a MORE opaque white pane with a soft cast shadow, ambient
+   tints drop to pale washes, and accents darken to hold contrast.
+   ============================================================ */
+[data-theme="light"] {
+  --bg: #fbf3ef;
+  --bg-2: #ffffff;
+  --fg: #2a1109;
+  --muted: #7a4a3a;
+  /* Kept dark enough for AA on warm-white glass */
+  --faint: #9a6455;
+
+  /* Darkened flame tones for AA contrast against near-white glass */
+  --accent: #d92818;
+  --accent-2: #c2410c;
+  --accent-3: #be123c;
+  --accent-4: #b45309;
+
+  /* Pale warm washes — saturated embers turn to mud on white */
+  --orb-1: #ffcbb8;
+  --orb-2: #ffdcae;
+  --orb-3: #ffc2cb;
+  --orb-opacity: 0.55;
+  --orb-blur: 90px;
+
+  --ember-1: #ff7a2e;
+  --ember-2: #ef4322;
+  --ember-3: #f59e0b;
+  --flame-glow: rgba(220, 60, 25, 0.28);
+
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.9);
+  --glass-hi: rgba(255, 255, 255, 1);
+  --glass-shadow: 0 18px 45px -20px rgba(26, 38, 82, 0.28);
+  --glass-sheen: rgba(255, 255, 255, 0.85);
+  --glass-inset: rgba(255, 255, 255, 0.95);
+  --glass-ring: rgba(16, 26, 48, 0.07);
+
+  --hairline: rgba(16, 26, 48, 0.1);
+  --hairline-strong: rgba(16, 26, 48, 0.18);
+  --track: rgba(16, 26, 48, 0.09);
+  --hover: rgba(16, 26, 48, 0.06);
+  --pill: rgba(217, 40, 24, 0.12);
+  --pill-shadow: 0 4px 14px -6px rgba(217, 40, 24, 0.55);
+
+  --chip-bg: rgba(255, 255, 255, 0.75);
+  --chip-border: rgba(16, 26, 48, 0.1);
+
+  /* Must NOT start at white or headings disappear */
+  --grad-1: #2a1109;
+  --grad-2: #d92818;
+  --grad-3: #c2410c;
+
+  --bg-glow: #ffe4d6;
+  --vignette: rgba(180, 90, 60, 0.14);
+  --grid-line: rgba(120, 50, 30, 0.05);
+
+  --cta-bg: #101a30;
+  --cta-fg: #ffffff;
+
+  --cover-ink: #4a1e12;
+  --cover-edge: rgba(74, 30, 18, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--fg);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* ============================================================
+   LIQUID GLASS SURFACE
+   ============================================================ */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-inset),
+    0 0 0 1px var(--glass-ring);
+  overflow: hidden;
+}
+
+/* Specular highlight ring around the edge */
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    140deg,
+    var(--glass-hi),
+    transparent 30%,
+    transparent 65%,
+    var(--glass-sheen)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+/* Refraction sheen — tracks the pointer */
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    45% 45% at var(--mx, 30%) var(--my, 20%),
+    var(--glass-sheen),
+    transparent 60%
+  );
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease);
+  opacity: 0;
+}
+.glass:hover::after {
+  opacity: 1;
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+}
+
+/* ============================================================
+   SPATIAL DEPTH
+   ============================================================ */
+.tilt {
+  transform-style: preserve-3d;
+  transition: transform 0.5s var(--ease);
+  will-change: transform;
+}
+.tilt-layer {
+  transform: translateZ(40px);
+}
+
+.lift {
+  transition:
+    transform 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.lift:hover {
+  transform: translateY(-6px);
+}
+
+/* ============================================================
+   SPATIAL BACKGROUND
+   ============================================================ */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(var(--orb-blur));
+  opacity: var(--orb-opacity);
+  will-change: transform;
+  transition: opacity 0.4s var(--ease);
+}
+
+@keyframes float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, -4vh, 0) scale(1.15); }
+}
+@keyframes float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.1); }
+  50% { transform: translate3d(-7vw, 5vh, 0) scale(0.9); }
+}
+@keyframes float-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, 6vh, 0) scale(1.2); }
+}
+.anim-a { animation: float-a 18s ease-in-out infinite; }
+.anim-b { animation: float-b 22s ease-in-out infinite; }
+.anim-c { animation: float-c 26s ease-in-out infinite; }
+
+/* ---------- FLAME BASE GLOW ---------- */
+/* A hot band of light licking up from the bottom of the viewport. */
+.flame-base {
+  position: fixed;
+  left: 50%;
+  bottom: -18vh;
+  width: 140vw;
+  height: 55vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -9;
+  background:
+    radial-gradient(60% 100% at 50% 100%, var(--flame-glow), transparent 70%),
+    radial-gradient(30% 80% at 35% 100%, color-mix(in srgb, var(--ember-3) 45%, transparent), transparent 70%),
+    radial-gradient(30% 90% at 68% 100%, color-mix(in srgb, var(--ember-2) 40%, transparent), transparent 70%);
+  filter: blur(28px);
+  animation: flame-flicker 3.6s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+[data-theme="light"] .flame-base {
+  mix-blend-mode: multiply;
+  filter: blur(34px);
+}
+@keyframes flame-flicker {
+  0%, 100% { opacity: 0.85; transform: translateX(-50%) scaleY(1); }
+  25% { opacity: 1; transform: translateX(-51%) scaleY(1.06); }
+  50% { opacity: 0.78; transform: translateX(-49%) scaleY(0.97); }
+  75% { opacity: 0.95; transform: translateX(-50.5%) scaleY(1.03); }
+}
+
+/* Ember canvas sits above the backdrop, below content */
+.ember-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -8;
+  pointer-events: none;
+}
+
+/* ============================================================
+   SKILL CONSTELLATION
+   ============================================================ */
+.constellation {
+  position: relative;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+.constellation.ready {
+  opacity: 1;
+}
+.constellation canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sk-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1px solid var(--node-border, var(--glass-border));
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  color: var(--fg);
+  cursor: default;
+  will-change: transform;
+  transition:
+    box-shadow 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 0 var(--glass-inset);
+  user-select: none;
+}
+/* translate is applied inline per-frame; scale layers on top via a nested var */
+.sk-node > .sk-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--node-accent, var(--accent));
+  box-shadow: 0 0 10px var(--node-accent, var(--accent));
+  flex: none;
+}
+.sk-item {
+  padding: 0.44rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.sk-hub {
+  padding: 0.7rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--glass-bg-strong);
+  border-color: var(--node-accent);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-inset),
+    0 0 24px -6px var(--node-accent);
+}
+.sk-hub > .sk-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+}
+.sk-node.hot {
+  border-color: var(--node-accent);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 0 var(--glass-inset),
+    0 0 30px -2px var(--node-accent);
+  background: color-mix(in srgb, var(--node-accent) 16%, var(--glass-bg-strong));
+}
+
+/* ============================================================
+   INTRO / IGNITION PRELOADER
+   ============================================================ */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 55% at 50% 60%, #200a06 0%, #0a0503 70%),
+    #0a0503;
+  overflow: hidden;
+  transition: opacity 0.9s var(--ease), filter 0.9s var(--ease);
+}
+.intro.out {
+  opacity: 0;
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+/* Heat haze rising from the base */
+.intro-heat {
+  position: absolute;
+  left: 50%;
+  bottom: -20vh;
+  width: 130vw;
+  height: 70vh;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(50% 100% at 50% 100%, rgba(255, 90, 30, 0.5), transparent 70%),
+    radial-gradient(30% 80% at 38% 100%, rgba(255, 190, 90, 0.35), transparent 70%),
+    radial-gradient(28% 90% at 66% 100%, rgba(240, 60, 40, 0.4), transparent 70%);
+  filter: blur(26px);
+  animation: flame-flicker 2.6s ease-in-out infinite;
+}
+
+.intro-core {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 42%, #fff2cf 0%, #ffb545 26%, #ff5a24 55%, #b31a08 78%, transparent 82%);
+  box-shadow:
+    0 0 60px 10px rgba(255, 90, 30, 0.55),
+    0 0 140px 30px rgba(255, 60, 20, 0.35),
+    inset 0 -10px 26px rgba(120, 20, 0, 0.6);
+  animation: intro-pulse 1.6s ease-in-out infinite;
+}
+.intro-core::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 150, 80, 0.35);
+  animation: intro-ring 2.4s ease-out infinite;
+}
+.intro-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #ffce6b;
+  box-shadow: 0 0 8px 2px rgba(255, 170, 80, 0.9);
+  left: 50%;
+  top: 50%;
+  animation: intro-spark-rise 1.4s ease-out infinite;
+}
+
+@keyframes intro-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes intro-ring {
+  0% { transform: scale(0.9); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes intro-spark-rise {
+  0% { transform: translate(-50%, 10px) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--sx, -50%), -80px) scale(0.4); opacity: 0; }
+}
+
+/* Name reveal */
+.intro-name {
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-align: center;
+  animation: intro-rise 0.9s var(--ease) both;
+}
+.intro-sub {
+  color: var(--muted);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  text-align: center;
+  animation: intro-rise 0.9s var(--ease) 0.15s both;
+}
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+
+/* Progress */
+.intro-track {
+  position: relative;
+  height: 4px;
+  width: min(280px, 68vw);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.intro-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b31a08, #ff5a24 45%, #ffc531);
+  box-shadow: 0 0 14px 1px rgba(255, 100, 40, 0.7);
+  transition: width 0.12s linear;
+}
+.intro-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--faint);
+  font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-heat, .intro-core, .intro-core::before, .intro-spark { animation: none; }
+}
+
+.grid-fade {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 30%, transparent 80%);
+}
+
+/* Grain — much lighter in light mode or it reads as dirt */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  z-index: 2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="light"] .grain::after {
+  opacity: 0.02;
+}
+
+/* ============================================================
+   TEXT / UTILITIES
+   ============================================================ */
+.text-gradient {
+  background: linear-gradient(120deg, var(--grad-1) 20%, var(--grad-2) 55%, var(--grad-3) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  backdrop-filter: blur(12px);
+}
+
+/* Solid CTA — flips automatically per theme */
+.cta {
+  background: var(--cta-bg);
+  color: var(--cta-fg);
+}
+
+/* Hairline helpers */
+.rule {
+  background: var(--hairline);
+}
+
+/* Animated gradient border */
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.glow-ring {
+  position: relative;
+}
+.glow-ring::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--a, 0deg),
+    var(--accent),
+    var(--accent-2),
+    var(--accent-3),
+    var(--accent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-hue 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes spin-hue {
+  to { --a: 360deg; }
+}
+
+/* ============================================================
+   SCROLL REVEAL
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.98);
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-a, .anim-b, .anim-c, .glow-ring::before, .flame-base { animation: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* ============================================================
+   RESUME MODAL + FLAME BORDER
+   ============================================================ */
+.resume-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  padding: 4vh 4vw;
+  background: rgba(5, 3, 2, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+.resume-overlay.in {
+  opacity: 1;
+}
+
+.resume-shell {
+  position: relative;
+  width: min(920px, 100%);
+  height: min(86vh, 1100px);
+  transform: scale(0.94) translateY(10px);
+  opacity: 0;
+  transition: transform 0.45s var(--ease), opacity 0.45s var(--ease);
+}
+.resume-overlay.in .resume-shell {
+  transform: none;
+  opacity: 1;
+}
+
+/* Fire aura — animated conic ring hugging the panel */
+.resume-aura {
+  position: absolute;
+  inset: -3px;
+  border-radius: calc(var(--radius) + 4px);
+  background: conic-gradient(
+    from var(--a, 0deg),
+    #ff3d1f,
+    #ffb545,
+    #ff5a24,
+    #b31a08,
+    #ff8a1e,
+    #ff3d1f
+  );
+  filter: blur(7px);
+  opacity: 0.85;
+  animation: spin-hue 5s linear infinite, aura-flicker 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes aura-flicker {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* Flame tongues licking up around the panel */
+.resume-flames {
+  position: absolute;
+  inset: -4px;
+  border-radius: calc(var(--radius) + 4px);
+  pointer-events: none;
+  overflow: visible;
+  mix-blend-mode: screen;
+}
+.flame-tongue {
+  position: absolute;
+  bottom: -18px;
+  width: 46px;
+  height: 92px;
+  border-radius: 50% 50% 22% 22% / 62% 62% 38% 38%;
+  background: linear-gradient(to top, #b31a08 0%, #ff5a24 40%, #ffb545 72%, #ffe9b0 100%);
+  filter: blur(9px);
+  transform-origin: bottom center;
+  animation: flame-lick 1.6s ease-in-out infinite;
+}
+@keyframes flame-lick {
+  0%, 100% { transform: translateY(0) scaleY(1) scaleX(1); opacity: 0.82; }
+  25% { transform: translateY(-10px) scaleY(1.28) scaleX(0.88); opacity: 1; }
+  50% { transform: translateY(-3px) scaleY(0.94) scaleX(1.06); opacity: 0.68; }
+  75% { transform: translateY(-12px) scaleY(1.18) scaleX(0.9); opacity: 0.95; }
+}
+
+.resume-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.resume-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #22201e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-aura { animation: none; }
+  .flame-tongue { animation: none; }
+  .resume-overlay, .resume-shell { transition: none; }
+}
+
+/* ============================================================
+   MOBILE PERFORMANCE
+   Heavy backdrop-blur across many glass cards + big orb blurs jank
+   scrolling on phones. Dial both back on small screens; the look holds.
+   ============================================================ */
+@media (max-width: 767px) {
+  .glass {
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+  }
+  .glass-strong {
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+  }
+  .orb {
+    filter: blur(60px);
+  }
+  /* Pointer sheen is meaningless without a hovering cursor. */
+  .glass::after {
+    display: none;
+  }
+  /* Comfortable tap targets for the dock's mobile sheet links. */
+  .sk-node {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
