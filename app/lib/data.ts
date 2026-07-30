@@ -6,7 +6,7 @@
 
 export const site = {
   // TODO: your deployed domain — used by sitemap, robots and OG tags.
-  url: "https://shyamsoniyar.dev",
+  url: "https://shyam-soniyar.vercel.app/",
 };
 
 export const profile = {
