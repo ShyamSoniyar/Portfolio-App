@@ -3,6 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { profile, site } from "./lib/data";
 import Intro from "./components/Intro";
+import Snowfall from "./components/Snowfall";
+import ScrollProgress from "./components/ScrollProgress";
+import CommandPalette from "./components/CommandPalette";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,8 +45,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Match the mobile browser chrome to the page background in each theme.
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0b0605" },
-    { media: "(prefers-color-scheme: light)", color: "#fbf3ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
 };
 
@@ -78,8 +81,14 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="grain min-h-full">
+      <body className="min-h-full">
+        <a href="#main-content" className="skip-link">
+          Skip to content
+        </a>
+        <ScrollProgress />
+        <Snowfall />
         <Intro />
+        <CommandPalette />
         {children}
       </body>
     </html>

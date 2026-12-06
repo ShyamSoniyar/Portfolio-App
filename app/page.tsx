@@ -14,7 +14,7 @@ export default function Home() {
     <>
       <Background />
       <Dock />
-      <main className="relative">
+      <main id="main-content" className="relative">
         <Hero />
         <About />
         <Skills />
@@ -23,9 +23,8 @@ export default function Home() {
         <Education />
         <Contact />
       </main>
-      <footer className="mx-auto w-full max-w-6xl px-6 py-10 text-center text-sm text-[var(--faint)]">
-        © {new Date().getFullYear()} {profile.name}. Built with Next.js — liquid
-        glass &amp; spatial UI.
+      <footer className="mx-auto w-full max-w-6xl border-t border-[var(--hairline)] px-6 py-10 text-center font-mono text-xs tracking-wider text-[var(--faint)]">
+        © {new Date().getFullYear()} {profile.name} — Monochrome Editorial.
       </footer>
     </>
   );

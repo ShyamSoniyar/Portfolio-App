@@ -18,11 +18,13 @@ export default function Section({
     >
       <Reveal>
         <div className="mb-8 flex items-end gap-3 sm:mb-12 sm:gap-4">
-          <span className="font-mono text-sm text-[var(--accent)]">{index}</span>
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <span className="font-mono text-xs tracking-widest text-[var(--faint)]">
+            {index}
+          </span>
+          <h2 className="text-3xl font-semibold tracking-[-0.03em] text-[var(--fg)] sm:text-4xl">
             {title}
           </h2>
-          <span className="mb-2 h-px flex-1 bg-gradient-to-r from-[var(--hairline-strong)] to-transparent" />
+          <span className="mb-2 h-px flex-1 bg-[var(--hairline)]" />
         </div>
       </Reveal>
       {children}

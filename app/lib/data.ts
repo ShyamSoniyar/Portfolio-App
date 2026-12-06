@@ -42,12 +42,11 @@ export const about = {
   ],
 };
 
-export type SkillGroup = { title: string; accent: string; items: string[] };
+export type SkillGroup = { title: string; items: string[] };
 
 export const skillGroups: SkillGroup[] = [
   {
     title: "Frontend",
-    accent: "#f0603f",
     items: [
       "React",
       "Next.js",
@@ -59,17 +58,14 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     title: "Backend",
-    accent: "#e8913f",
     items: ["Node.js", "Express.js"],
   },
   {
     title: "Data",
-    accent: "#e24a67",
     items: ["MongoDB", "Oracle SQL", "IndexedDB"],
   },
   {
     title: "DevOps & Tools",
-    accent: "#e0b24a",
     items: ["Git & GitHub", "Docker", "AWS"],
   },
 ];
@@ -81,7 +77,6 @@ export type Project = {
   blurb: string;
   tags: string[];
   featured?: boolean;
-  accent: string;
   cover: "messaging" | "dashboard" | "ai" | "chat" | "jobs" | "auth";
   year: string;
   role: string;
@@ -106,7 +101,6 @@ export const projects: Project[] = [
     blurb:
       "Multi-tenant WhatsApp Business messaging and CRM SaaS built on the Meta Cloud API — microservice backend, four Next.js consoles.",
     tags: ["Next.js", "TypeScript", "Node.js", "MongoDB"],
-    accent: "#f0603f",
     cover: "messaging",
     year: "2025 — present",
     role: "Software Developer Engineer · Saeculum Solutions",
@@ -150,7 +144,6 @@ export const projects: Project[] = [
     blurb:
       "WhatsApp team-inbox console — live chat, broadcasts, kanban pipelines and billing in a ~150k-line React monorepo.",
     tags: ["React", "TypeScript", "Redux Toolkit", "Socket.IO"],
-    accent: "#e8913f",
     cover: "dashboard",
     year: "2025 — present",
     role: "Software Developer Engineer · Saeculum Solutions",
@@ -191,7 +184,6 @@ export const projects: Project[] = [
     blurb:
       "Conversational agent that runs practice interviews, follows up on answers and gives structured feedback.",
     tags: ["Next.js", "TypeScript", "LLM"],
-    accent: "#e24a67",
     cover: "ai",
     year: "2026",
     role: "Solo project",
@@ -212,7 +204,6 @@ export const projects: Project[] = [
     blurb:
       "Real-time messaging app with live delivery, typing indicators and presence over WebSockets.",
     tags: ["React", "Node.js", "Socket.IO"],
-    accent: "#ef7d3f",
     cover: "chat",
     year: "2025",
     role: "Solo project",
@@ -233,7 +224,6 @@ export const projects: Project[] = [
     blurb:
       "Job board where candidates search and filter listings and track the roles they've applied to.",
     tags: ["React", "Node.js", "MongoDB"],
-    accent: "#e0b24a",
     cover: "jobs",
     year: "2025",
     role: "Solo project",
@@ -254,7 +244,6 @@ export const projects: Project[] = [
     blurb:
       "Complete auth service — registration, email verification, JWT access/refresh rotation and password reset.",
     tags: ["Node.js", "Express", "JWT"],
-    accent: "#d1553a",
     cover: "auth",
     year: "2025",
     role: "Solo project",

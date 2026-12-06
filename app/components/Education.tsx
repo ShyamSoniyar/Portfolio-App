@@ -8,30 +8,29 @@ export default function Education() {
     <Section id="education" index="05" title="Education">
       <div className="grid gap-6 sm:grid-cols-2">
         {education.map((e, i) => (
-          <Reveal key={e.degree + e.institution} delay={i * 100}>
-            <TiltCard className="h-full p-6 sm:p-7" max={6} accent="var(--accent)">
+          <Reveal key={e.degree + e.institution} delay={i * 90}>
+            <TiltCard className="h-full p-6 sm:p-7">
               <div className="flex items-start gap-4">
-                <span
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl"
-                  style={{
-                    background:
-                      "linear-gradient(140deg, var(--accent), var(--accent-2))",
-                    boxShadow: "0 8px 24px -8px var(--accent)",
-                  }}
-                >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--cta-bg)] text-[var(--cta-fg)]">
                   <CapIcon />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-lg font-semibold leading-snug text-[var(--fg)]">
+                  <h3 className="text-lg font-semibold leading-snug tracking-tight text-[var(--fg)]">
                     {e.degree}
                   </h3>
-                  <p className="mt-1 text-[var(--accent)]">{e.institution}</p>
+                  <p className="mt-1 text-sm font-medium text-[var(--muted)]">
+                    {e.institution}
+                  </p>
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-mono text-[var(--faint)]">{e.period}</span>
+                    <span className="font-mono text-xs text-[var(--faint)]">
+                      {e.period}
+                    </span>
                     {e.detail && (
                       <>
                         <span className="h-1 w-1 rounded-full bg-[var(--hairline-strong)]" />
-                        <span className="text-[var(--muted)]">{e.detail}</span>
+                        <span className="font-mono text-xs text-[var(--fg)]">
+                          {e.detail}
+                        </span>
                       </>
                     )}
                   </div>
@@ -48,11 +47,11 @@ export default function Education() {
 function CapIcon() {
   return (
     <svg
-      width="22"
-      height="22"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
-      stroke="#fff"
+      stroke="currentColor"
       strokeWidth="1.8"
       strokeLinecap="round"
       strokeLinejoin="round"

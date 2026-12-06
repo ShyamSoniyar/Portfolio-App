@@ -1,20 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { skillGroups } from "../lib/data";
+import Link from "next/link";
+import { projects, skillGroups } from "../lib/data";
 
 /**
- * Skill orbital system.
- *
- * Each category owns its own grid cell (2×2 on desktop, 1×N stacked on mobile)
- * so clusters can never collide. Inside a cell the hub sits centered and its
- * skills orbit on an ellipse sized to the cell — the ellipse is forced wider
- * than hub+pill so a skill never overlaps its hub, and kept inside the cell so
- * it never reaches a neighbour. Connectors carry a flowing dash. Hovering a hub
- * or skill freezes that cluster's orbit and lights its spokes.
- *
- * Deterministic — no physics jitter. Bubbles are real DOM; lines are canvas.
- * Static ring under reduced-motion.
+ * Interactive Monochrome Skill Orbital System.
+ * - Desktop: 2x2 orbital clusters reading `--fg-rgb` dynamically; pauses off-screen.
+ * - Mobile: clean stacked monochrome cards.
+ * - Interactive: clicking any skill reveals matching projects below as clickable links.
  */
 
 type Node = {
@@ -22,18 +16,35 @@ type Node = {
   kind: "hub" | "item";
   group: number;
   label: string;
-  color: string;
 };
+
+const SKILL_ALIASES: Record<string, string[]> = {
+  "Redux / Zustand": ["redux", "zustand"],
+  "Express.js": ["express"],
+  "Git & GitHub": ["git", "github"],
+  "Tailwind CSS": ["tailwind"],
+  "Next.js": ["next.js", "next"],
+  "MongoDB": ["mongodb", "mongoose"],
+  "AWS": ["aws"],
+};
+
+function matchProjectsForSkill(skill: string) {
+  const needles = SKILL_ALIASES[skill] ?? [skill.toLowerCase()];
+  return projects.filter((p) => {
+    const haystack = [...p.tags, ...p.stack, p.blurb].join(" ").toLowerCase();
+    return needles.some((n) => haystack.includes(n));
+  });
+}
 
 export default function SkillConstellation() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const nodeEls = useRef<(HTMLDivElement | null)[]>([]);
+  const nodeEls = useRef<(HTMLButtonElement | null)[]>([]);
   const [ready, setReady] = useState(false);
   const [mobile, setMobile] = useState(false);
+  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
   const hotGroup = useRef<number>(-1);
 
-  // Orbits need width; on phones we serve a clean stacked layout instead.
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
     const on = () => setMobile(mq.matches);
@@ -45,9 +56,9 @@ export default function SkillConstellation() {
   const nodes = useMemo<Node[]>(() => {
     const out: Node[] = [];
     skillGroups.forEach((g, gi) => {
-      out.push({ id: `hub-${gi}`, kind: "hub", group: gi, label: g.title, color: g.accent });
+      out.push({ id: `hub-${gi}`, kind: "hub", group: gi, label: g.title });
       g.items.forEach((label, k) =>
-        out.push({ id: `item-${gi}-${k}`, kind: "item", group: gi, label, color: g.accent })
+        out.push({ id: `item-${gi}-${k}`, kind: "item", group: gi, label })
       );
     });
     return out;
@@ -62,7 +73,7 @@ export default function SkillConstellation() {
   }, [nodes]);
 
   useEffect(() => {
-    if (mobile) return; // stacked fallback rendered instead
+    if (mobile) return;
     const wrap = wrapRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !canvas) return;
@@ -71,6 +82,15 @@ export default function SkillConstellation() {
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const G = skillGroups.length;
+
+    let fgRgb = "255, 255, 255";
+    const readInk = () => {
+      fgRgb =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue("--fg-rgb")
+          .trim() || "255, 255, 255";
+    };
+    readInk();
 
     const px = new Float64Array(nodes.length);
     const py = new Float64Array(nodes.length);
@@ -86,6 +106,7 @@ export default function SkillConstellation() {
     let W = 0;
     let H = 0;
     let inited = false;
+    let inView = true;
 
     const nodeIndex = (id: string) => nodes.findIndex((n) => n.id === id);
 
@@ -130,9 +151,6 @@ export default function SkillConstellation() {
           }
         });
 
-        // Radius wants to clear the hub (hubHalf + pillHalf) for breathing room,
-        // but staying INSIDE the cell is the hard rule — a skill must never reach
-        // a neighbouring cell. So maxR is a ceiling the result can't exceed.
         const minRx = halfW[hub] + maxPW + 14;
         const maxRx = Math.max(40, cellW / 2 - maxPW - 10);
         rx[gi] = Math.min(maxRx, Math.max(cellW * 0.32, minRx));
@@ -168,18 +186,11 @@ export default function SkillConstellation() {
       for (let i = 0; i < nodes.length; i++) {
         const el = nodeEls.current[i];
         if (!el) continue;
-        const pop = el.classList.contains("hot") ? " scale(1.14)" : "";
+        const pop = el.classList.contains("hot") ? " scale(1.1)" : "";
         el.style.transform = `translate(-50%,-50%) translate(${px[i].toFixed(
           1
         )}px, ${py[i].toFixed(1)}px)${pop}`;
       }
-    };
-
-    const hexA = (hex: string, a: number) => {
-      let c = hex.replace("#", "");
-      if (c.length === 3) c = c.split("").map((x) => x + x).join("");
-      const nn = parseInt(c, 16);
-      return `rgba(${(nn >> 16) & 255},${(nn >> 8) & 255},${nn & 255},${a})`;
     };
 
     let dash = 0;
@@ -189,9 +200,9 @@ export default function SkillConstellation() {
         const g = skillGroups[gi];
         const hi = hubOf[gi];
         const hot = hotGroup.current === gi;
-        ctx.strokeStyle = hexA(g.accent, hot ? 0.75 : 0.3);
-        ctx.lineWidth = hot ? 2.2 : 1.3;
-        ctx.setLineDash([2, 8]);
+        ctx.strokeStyle = `rgba(${fgRgb}, ${hot ? 0.85 : 0.24})`;
+        ctx.lineWidth = hot ? 1.8 : 1;
+        ctx.setLineDash([2, 6]);
         ctx.lineDashOffset = -dash;
         g.items.forEach((_, k) => {
           const ii = nodeIndex(`item-${gi}-${k}`);
@@ -205,8 +216,23 @@ export default function SkillConstellation() {
       ctx.lineDashOffset = 0;
     };
 
-    const ro = new ResizeObserver(measure);
+    const themeObserver = new MutationObserver(() => {
+      readInk();
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+
+    const ro = new ResizeObserver(() => {
+      measure();
+      compute();
+      apply();
+      draw();
+    });
     ro.observe(wrap);
+
     requestAnimationFrame(() => {
       measure();
       compute();
@@ -214,90 +240,172 @@ export default function SkillConstellation() {
       draw();
     });
 
-    if (reduce) return () => ro.disconnect();
+    if (reduce) {
+      return () => {
+        ro.disconnect();
+        themeObserver.disconnect();
+      };
+    }
 
     let raf = 0;
-    const SPEED = 0.005;
+    const SPEED = 0.0045;
     const step = () => {
+      if (!inView) {
+        raf = 0;
+        return;
+      }
       for (let gi = 0; gi < G; gi++) {
         if (hotGroup.current !== gi) rot[gi] += SPEED;
       }
-      dash = (dash + 0.6) % 1000;
+      dash = (dash + 0.5) % 1000;
       compute();
       apply();
       draw();
       raf = requestAnimationFrame(step);
     };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        inView = entries[0]?.isIntersecting ?? true;
+        if (inView && !raf) {
+          raf = requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(wrap);
+
     raf = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      io.disconnect();
+      themeObserver.disconnect();
     };
   }, [nodes, hubOf, mobile]);
 
-  // ---- mobile: clean stacked cards, no orbit ----
-  if (mobile) {
-    return (
-      <div className="grid gap-4">
-        {skillGroups.map((g) => (
-          <div key={g.title} className="glass rounded-2xl p-5">
-            <div className="flex items-center gap-2.5">
-              <span
-                className="h-2.5 w-2.5 rounded-full"
-                style={{ background: g.accent, boxShadow: `0 0 10px ${g.accent}` }}
-              />
-              <h3 className="text-sm font-semibold uppercase tracking-widest text-[var(--faint)]">
-                {g.title}
-              </h3>
-            </div>
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {g.items.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-full border px-3 py-1.5 text-sm text-[var(--fg)]"
-                  style={{
-                    borderColor: `color-mix(in srgb, ${g.accent} 45%, transparent)`,
-                    background: `color-mix(in srgb, ${g.accent} 10%, var(--glass-bg))`,
-                  }}
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    );
-  }
+  const matchedProjects = useMemo(
+    () => (selectedSkill ? matchProjectsForSkill(selectedSkill) : []),
+    [selectedSkill]
+  );
+
+  const toggleSkill = (label: string) => {
+    setSelectedSkill((prev) => (prev === label ? null : label));
+  };
 
   return (
-    <div
-      ref={wrapRef}
-      className={`constellation h-[600px] lg:h-[640px] ${ready ? "ready" : ""}`}
-      aria-label="Skills, grouped by category"
-    >
-      <canvas ref={canvasRef} aria-hidden />
-      {nodes.map((n, i) => (
-        <div
-          key={n.id}
-          ref={(el) => {
-            nodeEls.current[i] = el;
-          }}
-          className={`sk-node ${n.kind === "hub" ? "sk-hub" : "sk-item"}`}
-          style={{ "--node-accent": n.color } as React.CSSProperties}
-          onPointerEnter={(e) => {
-            hotGroup.current = n.group;
-            e.currentTarget.classList.add("hot");
-          }}
-          onPointerLeave={(e) => {
-            hotGroup.current = -1;
-            e.currentTarget.classList.remove("hot");
-          }}
-        >
-          {n.kind === "hub" && <span className="sk-dot" aria-hidden />}
-          {n.label}
+    <div>
+      {mobile ? (
+        <div className="grid gap-4">
+          {skillGroups.map((g, i) => (
+            <div key={g.title} className="surface rounded-2xl p-5">
+              <div className="flex items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="h-2 w-2 rounded-full bg-[var(--fg)]" />
+                  <h3 className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--fg)]">
+                    {g.title}
+                  </h3>
+                </div>
+                <span className="font-mono text-xs text-[var(--faint)]">
+                  0{i + 1}
+                </span>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {g.items.map((s) => {
+                  const active = selectedSkill === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => toggleSkill(s)}
+                      aria-pressed={active}
+                      className={`chip cursor-pointer ${
+                        active
+                          ? "border-[var(--cta-bg)] bg-[var(--cta-bg)] text-[var(--cta-fg)]"
+                          : "text-[var(--fg)] hover:border-[var(--fg)]"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
+      ) : (
+        <div
+          ref={wrapRef}
+          className={`constellation h-[600px] lg:h-[640px] ${ready ? "ready" : ""}`}
+          aria-label="Interactive skills map"
+        >
+          <canvas ref={canvasRef} aria-hidden />
+          {nodes.map((n, i) => {
+            const active = selectedSkill === n.label;
+            return (
+              <button
+                key={n.id}
+                type="button"
+                ref={(el) => {
+                  nodeEls.current[i] = el;
+                }}
+                onClick={() => {
+                  if (n.kind === "item") toggleSkill(n.label);
+                }}
+                aria-pressed={n.kind === "item" ? active : undefined}
+                className={`sk-node ${n.kind === "hub" ? "sk-hub" : "sk-item cursor-pointer"} ${
+                  active ? "hot" : ""
+                }`}
+                onPointerEnter={(e) => {
+                  hotGroup.current = n.group;
+                  e.currentTarget.classList.add("hot");
+                }}
+                onPointerLeave={(e) => {
+                  hotGroup.current = -1;
+                  if (!active) e.currentTarget.classList.remove("hot");
+                }}
+              >
+                {n.kind === "hub" && <span className="sk-dot" aria-hidden />}
+                {n.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Interactive skill-to-project cross-filter bar */}
+      {selectedSkill && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--bg)] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-xs uppercase tracking-wider text-[var(--faint)]">
+              {selectedSkill} →
+            </span>
+            {matchedProjects.length > 0 ? (
+              matchedProjects.map((p) => (
+                <Link
+                  key={p.slug}
+                  href={`/work/${p.slug}`}
+                  className="chip border-[var(--hairline-strong)] text-[var(--fg)] hover:border-[var(--cta-bg)] hover:bg-[var(--cta-bg)] hover:text-[var(--cta-fg)]"
+                >
+                  {p.title} ↗
+                </Link>
+              ))
+            ) : (
+              <span className="font-mono text-xs text-[var(--muted)]">
+                Core engineering toolkit
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedSkill(null)}
+            aria-label="Clear selected skill"
+            className="font-mono text-xs text-[var(--faint)] hover:text-[var(--fg)]"
+          >
+            Clear ×
+          </button>
+        </div>
+      )}
     </div>
   );
 }

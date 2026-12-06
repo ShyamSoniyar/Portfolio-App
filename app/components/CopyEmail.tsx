@@ -17,8 +17,7 @@ export default function CopyEmail({ email }: { email: string }) {
       await navigator.clipboard.writeText(email);
       setCopied(true);
     } catch {
-      // Clipboard blocked (insecure context / permissions) — no-op; the
-      // mailto button remains the primary path.
+      // Clipboard blocked — mailto remains the primary path.
     }
   };
 
@@ -26,7 +25,7 @@ export default function CopyEmail({ email }: { email: string }) {
     <button
       type="button"
       onClick={copy}
-      className="glass inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[var(--fg)] transition-transform hover:scale-[1.03]"
+      className="surface surface-interactive inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold text-[var(--fg)] hover:border-[var(--fg)]"
       aria-live="polite"
     >
       {copied ? "Copied ✓" : `Copy ${email}`}

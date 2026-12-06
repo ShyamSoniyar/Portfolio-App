@@ -4,8 +4,15 @@ import { profile } from "../lib/data";
 import TiltCard from "./TiltCard";
 import Reveal from "./Reveal";
 import ResumeButton from "./ResumeButton";
+import LocalTime from "./LocalTime";
+import CountUp from "./CountUp";
 
 export default function Hero() {
+  const initials = profile.name
+    .split(" ")
+    .map((w) => w[0])
+    .join("");
+
   return (
     <section
       id="home"
@@ -15,78 +22,70 @@ export default function Hero() {
       <div className="flex-1">
         <Reveal>
           <span className="chip mb-6">
-            <span
-              className="inline-block h-2 w-2 rounded-full"
-              style={{ background: "var(--accent-4)", boxShadow: "0 0 12px var(--accent-4)" }}
-            />
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--fg)] opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--fg)]" />
+            </span>
             Available for work
           </span>
         </Reveal>
 
-        <Reveal delay={80}>
-          <h1 className="text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            <span className="text-gradient">{profile.name}</span>
+        <Reveal delay={60}>
+          <h1 className="text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-[var(--fg)] sm:text-6xl lg:text-7xl">
+            {profile.name}
           </h1>
         </Reveal>
 
-        <Reveal delay={160}>
-          <p className="mt-4 text-xl font-medium text-[var(--fg)]/90 sm:text-2xl">
+        <Reveal delay={120}>
+          <p className="mt-4 text-xl font-medium tracking-[-0.01em] text-[var(--fg)]/85 sm:text-2xl">
             {profile.role}
           </p>
         </Reveal>
 
-        <Reveal delay={240}>
+        <Reveal delay={180}>
           <p className="mt-5 max-w-lg text-lg leading-8 text-[var(--muted)]">
             {profile.tagline}
           </p>
         </Reveal>
 
-        <Reveal delay={320}>
-          <div className="mt-9 flex flex-wrap items-center gap-4">
+        <Reveal delay={240}>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
             <a
               href="#contact"
-              className="glow-ring inline-flex items-center gap-2 rounded-full cta px-6 py-3 text-sm font-semibold transition-transform hover:scale-[1.03]"
+              className="cta inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold"
             >
               Let&apos;s talk →
             </a>
-            <ResumeButton className="glass inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg)] transition-transform hover:scale-[1.03]" />
+            <ResumeButton className="surface surface-interactive inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[var(--fg)] hover:border-[var(--fg)]" />
           </div>
         </Reveal>
 
-        <Reveal delay={400}>
-          <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4 sm:mt-12">
+        <Reveal delay={300}>
+          <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4 border-t border-[var(--hairline)] pt-8 sm:mt-12">
             {profile.stats.map((s) => (
               <div key={s.label}>
-                <div className="text-2xl font-semibold text-[var(--fg)] sm:text-3xl">
-                  {s.value}
+                <div className="font-mono text-2xl font-semibold tracking-tight text-[var(--fg)] sm:text-3xl">
+                  <CountUp value={s.value} />
                 </div>
-                <div className="text-sm text-[var(--faint)]">{s.label}</div>
+                <div className="mt-0.5 text-xs uppercase tracking-widest text-[var(--faint)]">
+                  {s.label}
+                </div>
               </div>
             ))}
           </div>
         </Reveal>
       </div>
 
-      {/* Right: floating spatial glass card */}
+      {/* Right: editorial specification card */}
       <div className="flex-1 lg:max-w-md">
-        <Reveal delay={200}>
-          <TiltCard glow className="p-6 sm:p-8" max={10}>
+        <Reveal delay={150}>
+          <TiltCard glow className="corner-ticks p-6 sm:p-8">
             <div className="flex items-center gap-4">
-              <div
-                className="grid h-16 w-16 place-items-center rounded-2xl text-2xl font-bold text-white"
-                style={{
-                  background:
-                    "linear-gradient(140deg, var(--accent), var(--accent-2))",
-                  boxShadow: "0 8px 30px -6px var(--accent)",
-                }}
-              >
-                {profile.name
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
+              <div className="grid h-14 w-14 place-items-center rounded-xl bg-[var(--cta-bg)] font-mono text-lg font-bold text-[var(--cta-fg)]">
+                {initials}
               </div>
               <div>
-                <div className="text-lg font-semibold text-[var(--fg)]">
+                <div className="text-lg font-semibold tracking-tight text-[var(--fg)]">
                   {profile.name}
                 </div>
                 <div className="text-sm text-[var(--muted)]">
@@ -98,9 +97,13 @@ export default function Hero() {
             <div className="my-6 h-px w-full bg-[var(--hairline)]" />
 
             <div className="space-y-3 font-mono text-sm">
-              <Row k="focus" v="frontend · motion · 3d" />
-              <Row k="stack" v="ts · react · next" />
-              <Row k="status" v="open to projects" accent />
+              <Row k="focus" v="frontend · motion · systems" />
+              <Row k="stack" v="ts · react · next · node" />
+              <div className="flex items-center justify-between gap-4">
+                <span className="text-[var(--faint)]">local</span>
+                <LocalTime />
+              </div>
+              <Row k="status" v="open to projects" strong />
             </div>
 
             <div className="mt-7 flex flex-wrap gap-2">
@@ -110,9 +113,9 @@ export default function Hero() {
                   href={s.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="chip transition-colors hover:text-[var(--fg)]"
+                  className="chip hover:border-[var(--fg)] hover:text-[var(--fg)]"
                 >
-                  {s.label}
+                  {s.label} ↗
                 </a>
               ))}
             </div>
@@ -122,18 +125,18 @@ export default function Hero() {
 
       {/* Scroll cue */}
       <div className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 text-[var(--faint)] lg:flex">
-        <span className="text-xs tracking-widest">SCROLL</span>
-        <span className="h-8 w-px animate-pulse bg-gradient-to-b from-[var(--faint)] to-transparent" />
+        <span className="font-mono text-[10px] tracking-[0.25em]">SCROLL</span>
+        <span className="h-8 w-px bg-gradient-to-b from-[var(--faint)] to-transparent" />
       </div>
     </section>
   );
 }
 
-function Row({ k, v, accent }: { k: string; v: string; accent?: boolean }) {
+function Row({ k, v, strong }: { k: string; v: string; strong?: boolean }) {
   return (
-    <div className="flex items-center justify-between">
+    <div className="flex items-center justify-between gap-4">
       <span className="text-[var(--faint)]">{k}</span>
-      <span className={accent ? "text-[var(--accent-4)]" : "text-[var(--muted)]"}>
+      <span className={strong ? "font-medium text-[var(--fg)]" : "text-[var(--muted)]"}>
         {v}
       </span>
     </div>

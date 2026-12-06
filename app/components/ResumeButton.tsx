@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ResumeModal from "./ResumeModal";
 
-/** Opens the flame-bordered résumé modal. */
+/** Opens the monochrome résumé modal. */
 export default function ResumeButton({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   return (

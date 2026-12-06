@@ -16,52 +16,25 @@ export default async function OpengraphImage() {
           flexDirection: "column",
           justifyContent: "center",
           padding: "80px",
-          background:
-            "linear-gradient(135deg, #0a0503 0%, #2a0b06 50%, #0a0503 100%)",
+          background: "#000000",
           position: "relative",
         }}
       >
-        {/* Aurora orbs */}
-        <div
-          style={{
-            position: "absolute",
-            top: -160,
-            left: -100,
-            width: 620,
-            height: 620,
-            borderRadius: 9999,
-            background: "radial-gradient(circle, #ff4d2e 0%, transparent 70%)",
-            opacity: 0.55,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: -220,
-            right: -120,
-            width: 640,
-            height: 640,
-            borderRadius: 9999,
-            background: "radial-gradient(circle, #ff8a1e 0%, transparent 70%)",
-            opacity: 0.4,
-          }}
-        />
-
-        {/* Glass panel */}
+        {/* Crisp monochrome panel */}
         <div
           style={{
             display: "flex",
             flexDirection: "column",
             padding: "56px 60px",
-            borderRadius: 40,
-            background: "rgba(255,255,255,0.07)",
-            border: "1px solid rgba(255,255,255,0.18)",
+            borderRadius: 24,
+            background: "#0a0a0a",
+            border: "1px solid rgba(255,255,255,0.22)",
           }}
         >
           <div
             style={{
-              fontSize: 26,
-              color: "#d0a89a",
+              fontSize: 22,
+              color: "rgba(255,255,255,0.55)",
               letterSpacing: 6,
               textTransform: "uppercase",
             }}
@@ -70,16 +43,23 @@ export default async function OpengraphImage() {
           </div>
           <div
             style={{
-              fontSize: 88,
+              fontSize: 84,
               fontWeight: 700,
               color: "#ffffff",
               marginTop: 18,
               lineHeight: 1.05,
+              letterSpacing: "-0.03em",
             }}
           >
             {profile.name}
           </div>
-          <div style={{ fontSize: 38, color: "#ff8a4e", marginTop: 20 }}>
+          <div
+            style={{
+              fontSize: 34,
+              color: "rgba(255,255,255,0.75)",
+              marginTop: 20,
+            }}
+          >
             {profile.role}
           </div>
         </div>
